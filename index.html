@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Festival Vault – Ma Bibliothèque</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07070a; --bg2:#0d0d12; --bg3:#121218; --bg4:#181820; --bg5:#1e1e28;
+  --border:rgba(255,255,255,0.06); --border2:rgba(255,255,255,0.12);
+  --text:#eeeef2; --text-muted:#5a5a68; --text-dim:#9090a0;
+  --accent:#ff6b35; --accent2:#c86bff;
+  --gold:#ffd700;
+  --f:#3ddc73; --m:#ffd23f; --d:#ff8c42; --e:#c86bff;
+  --r:8px; --rl:14px; --rx:20px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Exo 2',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 40% at 15% 0%,rgba(255,107,53,0.07),transparent 60%),radial-gradient(ellipse 60% 40% at 90% 100%,rgba(200,107,255,0.06),transparent 60%);pointer-events:none;z-index:0}
+#app{display:flex;min-height:100vh;position:relative;z-index:1}
+
+/* SIDEBAR */
+#sidebar{width:225px;min-height:100vh;background:linear-gradient(180deg,var(--bg2),var(--bg));border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
+.sidebar-logo{padding:26px 22px 20px;border-bottom:1px solid var(--border)}
+.sidebar-logo h1{font-family:'Rajdhani',sans-serif;font-size:1.32rem;font-weight:700;letter-spacing:.12em;background:linear-gradient(135deg,#fff,#ff9d6f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sidebar-logo span{font-size:.58rem;letter-spacing:.24em;color:var(--text-muted);text-transform:uppercase}
+.sidebar-section{padding:16px 18px 5px;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+.sidebar-nav{padding:0 10px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:var(--r);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.94rem;font-weight:500;letter-spacing:.05em;color:var(--text-dim);transition:.22s;margin-bottom:2px;border:1px solid transparent;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;transition:.22s;background:#444450}
+.nav-item[data-page=collection] .nav-dot{background:var(--accent)}
+.nav-item[data-page=add] .nav-dot{background:var(--accent2)}
+.nav-item.active{color:var(--text);background:var(--bg3)}
+.nav-item.active[data-page=collection]{border-color:rgba(255,107,53,.28);background:linear-gradient(90deg,rgba(255,107,53,.08),transparent)}
+.nav-item.active[data-page=add]{border-color:rgba(200,107,255,.28);background:linear-gradient(90deg,rgba(200,107,255,.08),transparent)}
+.nav-item.active[data-page=collection] .nav-dot{box-shadow:0 0 10px var(--accent)}
+.nav-item.active[data-page=add] .nav-dot{box-shadow:0 0 10px var(--accent2)}
+.sidebar-bottom{margin-top:auto;padding:14px 10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+
+/* MAIN */
+#main{margin-left:225px;flex:1;padding:34px 38px;min-height:100vh}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;padding-bottom:18px;border-bottom:1px solid var(--border);position:relative;flex-wrap:wrap;gap:12px}
+.page-header::after{content:'';position:absolute;bottom:-1px;left:0;width:110px;height:1px}
+.page-header.fest-page::after{background:linear-gradient(90deg,var(--accent),transparent)}
+.page-title{font-family:'Rajdhani',sans-serif;font-size:2.1rem;font-weight:700;letter-spacing:.1em;line-height:1}
+.fest-accent{color:var(--accent);text-shadow:0 0 40px rgba(255,107,53,.4)}
+.count-badge{font-size:.72rem;padding:5px 12px;border-radius:20px;background:var(--bg3);border:1px solid var(--border2);color:var(--text-dim);font-family:'Rajdhani',sans-serif;letter-spacing:.1em}
+
+/* GRID & SONG CARDS */
+.songs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.song-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s;position:relative}
+.song-card:hover{transform:translateY(-5px);box-shadow:0 12px 34px rgba(0,0,0,.4)}
+.song-card.is-gold{border-color:rgba(255,215,0,.35)}
+.song-card.is-gold:hover{box-shadow:0 12px 40px rgba(255,215,0,.25),0 0 0 1px rgba(255,215,0,.45)}
+.song-card.is-full{border-color:rgba(255,107,53,.3)}
+.song-cover-wrap{aspect-ratio:1/1;overflow:hidden;background:linear-gradient(135deg,var(--bg3),var(--bg4));position:relative}
+.song-cover-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .5s;display:block}
+.song-card:hover .song-cover-wrap img{transform:scale(1.07)}
+.song-cover-wrap .no-img{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.3rem;color:var(--bg5)}
+.song-cover-wrap::after{content:'';position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(0deg,rgba(7,7,10,.85),transparent);pointer-events:none}
+.song-status-tag{position:absolute;top:8px;left:8px;font-size:.6rem;padding:3px 9px;border-radius:20px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(6px);z-index:2}
+.song-status-tag.gold{background:rgba(255,215,0,.22);color:var(--gold);border:1px solid rgba(255,215,0,.5);box-shadow:0 0 14px rgba(255,215,0,.3)}
+.song-status-tag.full{background:rgba(255,107,53,.18);color:#ffb98c;border:1px solid rgba(255,107,53,.4)}
+.song-info{padding:10px 12px 12px}
+.song-title{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.92rem;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-artist{font-size:.72rem;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.instr-pills-row{display:flex;gap:5px;margin-top:9px}
+.instr-pill{width:26px;height:26px;border-radius:7px;background:var(--bg4);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;position:relative;font-size:.72rem;flex-shrink:0;opacity:.35}
+.instr-pill.partial{opacity:1;border-color:var(--pill-color,var(--text-dim))}
+.instr-pill.full{opacity:1;border-color:var(--accent);box-shadow:0 0 8px rgba(255,107,53,.35)}
+.instr-pill.gold{opacity:1;border-color:var(--gold);background:rgba(255,215,0,.12);box-shadow:0 0 10px rgba(255,215,0,.4)}
+.instr-pill-diff{position:absolute;bottom:-4px;right:-4px;font-size:.5rem;font-weight:800;background:var(--bg5);border:1px solid var(--border2);border-radius:4px;padding:0 2px;line-height:1.2}
+.card-actions{position:absolute;top:8px;right:8px;display:flex;gap:4px;opacity:0;transition:.2s;z-index:10}
+.song-card:hover .card-actions{opacity:1}
+.card-btn{width:29px;height:29px;border-radius:7px;border:1px solid rgba(255,255,255,.1);cursor:pointer;font-size:.72rem;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(12px);transition:.2s}
+.card-btn-edit{background:rgba(255,255,255,.12);color:#fff}
+.card-btn-delete{background:rgba(220,50,50,.4);color:#ffb0b0}
+.card-btn:hover{transform:scale(1.12)}
+
+/* SEARCH & FILTER */
+.search-bar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.search-input-wrap{position:relative;flex:1;max-width:340px}
+.search-input-wrap input{padding-left:36px}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.9rem;pointer-events:none}
+.filter-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
+.filter-btn{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-size:.72rem;cursor:pointer;transition:.22s;font-family:'Exo 2',sans-serif}
+.filter-btn:hover{background:var(--bg3);color:var(--text-dim);border-color:var(--border2)}
+.filter-btn.active{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.86);backdrop-filter:blur(10px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rx);width:100%;max-width:600px;max-height:92vh;overflow-y:auto;transform:scale(.93) translateY(20px);transition:transform .25s;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 26px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg2);z-index:2}
+.modal-title{font-family:'Rajdhani',sans-serif;font-size:1.35rem;font-weight:700;letter-spacing:.06em}
+.modal-close{width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text-dim);cursor:pointer;font-size:1.05rem;transition:.2s;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--bg5);color:var(--text)}
+.modal-body{padding:22px}
+
+/* FORMS */
+.form-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:24px 26px;margin-bottom:18px}
+.form-section-title{font-family:'Rajdhani',sans-serif;font-size:1.02rem;font-weight:700;letter-spacing:.06em;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row.single{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:6px}
+label{font-size:.66rem;letter-spacing:.13em;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+input[type=text],input[type=url],select{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 13px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:.9rem;outline:none;transition:.2s;width:100%}
+textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 13px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:.9rem;outline:none;transition:.2s;width:100%;resize:vertical;min-height:60px}
+textarea:focus{border-color:rgba(255,255,255,.3);box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+input:focus,select:focus{border-color:rgba(255,255,255,.3);box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+select option{background:var(--bg3)}
+.img-url-preview{width:100%;height:150px;object-fit:contain;border-radius:var(--r);background:var(--bg3);border:1px solid var(--border);display:none;margin-top:6px}
+.img-url-preview.show{display:block}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:var(--r);border:none;cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:.92rem;letter-spacing:.06em;transition:.2s;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.18);color:#fff}
+.btn-primary:hover{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.1));box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.btn-danger{background:rgba(220,50,50,.2);border:1px solid rgba(220,50,50,.4);color:#ff8a8a}
+.btn-danger:hover{background:rgba(220,50,50,.32)}
+.btn-sm{padding:7px 14px;font-size:.8rem}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text-muted)}
+.btn-ghost:hover{background:var(--bg3);color:var(--text)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+
+/* TOAST */
+#toast{position:fixed;bottom:26px;right:26px;background:var(--bg4);border:1px solid var(--border2);border-radius:var(--r);padding:13px 20px;font-size:.87rem;color:var(--text);z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s;max-width:300px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.success{border-color:rgba(0,192,96,.4)}
+#toast.error{border-color:rgba(220,50,50,.4)}
+
+/* EMPTY */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 20px;text-align:center;color:var(--text-muted);gap:14px;grid-column:1/-1}
+.empty-state .icon{font-size:3.2rem;opacity:.5}
+.empty-state p{font-size:.88rem;line-height:1.6}
+
+/* HOME */
+.home-stats{display:flex;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.stat-block{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:18px 22px;flex:1;min-width:110px}
+.stat-number{font-family:'Rajdhani',sans-serif;font-size:2.1rem;font-weight:700;line-height:1}
+.stat-block.gold .stat-number{color:var(--gold)}
+.stat-label{font-size:.66rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.game-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rx);padding:24px 20px;cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.game-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px}
+.game-card:hover{transform:translateY(-5px)}
+.game-card.fest{border-color:rgba(255,107,53,.2)}.game-card.fest::before{background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.5}
+.game-card.fest:hover{box-shadow:0 10px 36px rgba(255,107,53,.15);border-color:rgba(255,107,53,.35)}
+.game-card.fest .game-card-name{color:var(--accent)}
+.game-card.add2{border-color:rgba(200,107,255,.2)}.game-card.add2::before{background:linear-gradient(90deg,transparent,var(--accent2),transparent);opacity:.5}
+.game-card.add2:hover{box-shadow:0 10px 36px rgba(200,107,255,.15);border-color:rgba(200,107,255,.35)}
+.game-card.add2 .game-card-name{color:var(--accent2)}
+.game-card-icon{font-size:1.8rem}
+.game-card-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.15rem;letter-spacing:.04em}
+.game-card-count{color:var(--text-muted);font-size:.76rem}
+
+/* SONG DETAIL MODAL */
+.song-modal-cover{width:100%;background:var(--bg3);border-radius:var(--rl);overflow:hidden;margin-bottom:16px;aspect-ratio:1/1;max-height:280px;display:flex;align-items:center;justify-content:center}
+.song-modal-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.song-modal-artist{color:var(--text-dim);font-size:.9rem;margin-bottom:18px;margin-top:-8px}
+
+.instr-row{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px;margin-bottom:12px}
+.instr-row-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.instr-row-icon{font-size:1.2rem}
+.instr-row-label{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.04em;flex:1}
+.instr-row-status{font-size:.68rem;color:var(--text-muted);letter-spacing:.04em}
+.diff-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.diff-btn{display:flex;align-items:center;gap:6px;justify-content:center;padding:9px 6px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg4);color:var(--text-dim);cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.78rem;letter-spacing:.03em;transition:.18s}
+.diff-btn .diff-letter{width:18px;height:18px;border-radius:5px;background:var(--bg5);display:flex;align-items:center;justify-content:center;font-size:.68rem;flex-shrink:0}
+.diff-btn:hover{background:var(--bg5);color:var(--text)}
+.diff-btn.active{color:#fff;border-color:var(--dc)}
+.diff-btn.active .diff-letter{background:var(--dc);color:#0a0a0d}
+.instr-toggles{display:flex;gap:8px;flex-wrap:wrap}
+.pct-toggle,.gold-toggle{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;border:1px solid var(--border2);background:var(--bg4);color:var(--text-dim);cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.78rem;letter-spacing:.04em;transition:.18s}
+.pct-toggle:hover,.gold-toggle:hover{color:var(--text)}
+.pct-toggle.on{background:rgba(255,107,53,.15);border-color:rgba(255,107,53,.5);color:#ffb98c}
+.gold-toggle.on{background:rgba(255,215,0,.14);border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(255,215,0,.25)}
+.gold-toggle:disabled{opacity:.35;cursor:not-allowed}
+
+@media (max-width:760px){
+  #sidebar{position:relative;width:100%;min-height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}
+  #main{margin-left:0;padding:22px 16px}
+  .sidebar-nav{display:flex;flex-wrap:wrap;padding:4px}
+  .sidebar-bottom{margin-top:0}
+  .diff-btns{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <h1>FESTIVAL VAULT</h1>
+      <span>Fortnite Festival · Bloody</span>
+    </div>
+    <div class="sidebar-section">Bibliothèque</div>
+    <nav class="sidebar-nav">
+      <div class="nav-item" data-page="home" onclick="navigate('home')"><div class="nav-dot"></div>Accueil</div>
+      <div class="nav-item" data-page="collection" onclick="navigate('collection')"><div class="nav-dot"></div>🎵 Ma bibliothèque</div>
+    </nav>
+    <div class="sidebar-section">Outils</div>
+    <nav class="sidebar-nav">
+      <div class="nav-item" data-page="add" onclick="navigate('add')"><div class="nav-dot"></div>➕ Ajouter une musique</div>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="btn btn-ghost btn-sm" onclick="exportData()">⬇ Exporter</button>
+      <label class="btn btn-ghost btn-sm" style="cursor:pointer;justify-content:center;">⬆ Importer<input type="file" accept=".json" style="display:none" onchange="handleImport(event)"></label>
+      <button class="btn btn-ghost btn-sm" onclick="openHelpModal()">🆘 Aide</button>
+    </div>
+  </aside>
+  <main id="main"><div id="page-content"></div></main>
+</div>
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Détail</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════
+const DB_KEY = 'festivalvault_data';
+const INSTRUMENTS = {
+  vocals: {label:'Chant',               icon:'🎤'},
+  bass:   {label:'Basse',                icon:'🎸'},
+  lead:   {label:'Instrument principal', icon:'🎹'},
+  drums:  {label:'Batterie',             icon:'🥁'},
+};
+const DIFFS = {
+  F: {label:'Facile',    color:'var(--f)'},
+  M: {label:'Moyen',     color:'var(--m)'},
+  D: {label:'Difficile', color:'var(--d)'},
+  E: {label:'Extrême',   color:'var(--e)'},
+};
+const DEFAULT_DATA = { songs: [] };
+
+function emptyInstr(){ return {diff:null, full:false, gold:false}; }
+function emptyInstruments(){
+  const o={}; Object.keys(INSTRUMENTS).forEach(k=>o[k]=emptyInstr()); return o;
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    const saved = JSON.parse(raw);
+    if(!saved.songs) saved.songs=[];
+    saved.songs.forEach(s=>{
+      if(!s.instruments) s.instruments=emptyInstruments();
+      Object.keys(INSTRUMENTS).forEach(k=>{
+        if(!s.instruments[k]) s.instruments[k]=emptyInstr();
+      });
+    });
+    return saved;
+  } catch(e) { return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+}
+function saveData(d) { localStorage.setItem(DB_KEY, JSON.stringify(d)); }
+function generateId(p) { return p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7); }
+
+function exportData() {
+  const d = loadData();
+  const blob = new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url;
+  a.download=`festivalvault_${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+}
+function importData(file) {
+  return new Promise((res,rej)=>{
+    const r = new FileReader();
+    r.onload = e => {
+      try {
+        const raw = JSON.parse(e.target.result);
+        let d;
+        if(raw && Array.isArray(raw.songs)) { d = { songs: raw.songs }; }
+        else { throw new Error("Format non reconnu (attendu : export Festival Vault)"); }
+        saveData(d); res(d);
+      } catch(err) { rej(err instanceof Error ? err : new Error('JSON invalide')); }
+    };
+    r.readAsText(file);
+  });
+}
+async function handleImport(e) {
+  const f=e.target.files[0]; if(!f) return;
+  try { const d=await importData(f); showToast(`Import réussi ✓ (${d.songs.length} musiques)`); refresh(); }
+  catch(err) { showToast('Erreur : '+err.message,'error'); }
+  e.target.value='';
+}
+
+// ═══════════════════════════════════════════════════════
+//  APP / NAVIGATION
+// ═══════════════════════════════════════════════════════
+let currentPage = 'home';
+
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.page===page));
+  const c = document.getElementById('page-content');
+  switch(page) {
+    case 'home':       c.innerHTML = renderHome(); break;
+    case 'collection': c.innerHTML = renderLibrary(); break;
+    case 'add':         c.innerHTML = renderAdd(); break;
+    default: c.innerHTML='<p>404</p>';
+  }
+}
+function refresh() { navigate(currentPage); }
+
+// Modal
+function openModal(title, body) {
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); document.body.style.overflow=''; }
+function closeModalOnBg(e) { if(e.target===document.getElementById('modal-overlay')) closeModal(); }
+function openHelpModal() {
+  openModal('🆘 Besoin d\'aide ?', `
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <p style="color:var(--text-dim);font-size:.88rem;line-height:1.6;margin:0">
+        Ce site est un fichier statique (pas de serveur), donc pas de vrai chat intégré ici.
+        Mais avant d'aller demander de l'aide, vérifie ces pièges classiques :
+      </p>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;font-size:.85rem;color:var(--text-dim);line-height:1.7">
+        <strong style="color:var(--text)">🔄 Rien ne se passe / une action semble ignorée</strong><br>
+        → Rafraîchissement forcé : <kbd>Ctrl+Maj+R</kbd> (Windows) ou <kbd>Cmd+Maj+R</kbd> (Mac). Le cache du navigateur garde souvent l'ancienne version.<br><br>
+        <strong style="color:var(--text)">📄 Après un remplacement de fichier sur GitHub</strong><br>
+        → Vérifie que le commit est bien passé, attends 1-2 min que GitHub Pages se mette à jour, puis re-teste en navigation privée pour éliminer le cache.<br><br>
+        <strong style="color:var(--text)">💾 Peur de perdre tes données</strong><br>
+        → Clique <strong>⬇ Exporter</strong> régulièrement pour avoir une sauvegarde JSON de ta bibliothèque.
+      </div>
+      <a href="https://claude.ai/new" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none;justify-content:center">💬 Ouvrir une conversation avec Claude</a>
+      <p style="color:var(--text-muted);font-size:.75rem;margin:0">Astuce : si tu ouvres une conversation, exporte d'abord ta bibliothèque (⬇ Exporter) et partage le JSON avec Claude si le souci concerne tes données.</p>
+    </div>`);
+}
+
+// Toast
+let _tt;
+function showToast(msg,type='success') {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=`show ${type}`;
+  clearTimeout(_tt); _tt=setTimeout(()=>{t.className='';},3000);
+}
+
+// Utils
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function previewUrl(inputId, previewId) {
+  const url = document.getElementById(inputId)?.value.trim();
+  const img = document.getElementById(previewId);
+  if(!img) return;
+  if(url) { img.src=url; img.classList.add('show'); } else { img.classList.remove('show'); }
+}
+
+// Statut global d'une chanson
+function songStatus(song) {
+  const vals = Object.values(song.instruments);
+  const anyDone = vals.some(i=>i.diff);
+  const allFull = vals.every(i=>i.full);
+  const allGold = vals.every(i=>i.gold);
+  return { anyDone, allFull, allGold };
+}
+
+// ═══════════════════════════════════════════════════════
+//  HOME
+// ═══════════════════════════════════════════════════════
+function renderHome() {
+  const db=loadData();
+  const songs=db.songs||[];
+  const total=songs.length;
+  const fullCount=songs.filter(s=>songStatus(s).allFull).length;
+  const goldCount=songs.filter(s=>songStatus(s).allGold).length;
+  const inProgress=songs.filter(s=>{const st=songStatus(s); return st.anyDone && !st.allFull;}).length;
+  return `
+    <div class="page-header"><div><div class="page-title" style="color:var(--text)">MA BIBLIOTHÈQUE</div><div style="color:var(--text-muted);font-size:.8rem;margin-top:4px;letter-spacing:.1em">FESTIVAL VAULT · BLOODY</div></div><button class="btn btn-primary" onclick="navigate('add')">➕ Ajouter</button></div>
+    <div class="home-stats">
+      <div class="stat-block"><div class="stat-number">${total}</div><div class="stat-label">Musiques</div></div>
+      <div class="stat-block"><div class="stat-number">${inProgress}</div><div class="stat-label">En cours</div></div>
+      <div class="stat-block" style="border-color:rgba(255,107,53,.3)"><div class="stat-number" style="color:var(--accent)">${fullCount}</div><div class="stat-label">100%</div></div>
+      <div class="stat-block gold" style="border-color:rgba(255,215,0,.3)"><div class="stat-number">${goldCount}</div><div class="stat-label">✨ Gold (100% sans erreur)</div></div>
+    </div>
+    <div class="home-grid">
+      <div class="game-card fest" onclick="navigate('collection')">
+        <div class="game-card-icon">🎵</div>
+        <div class="game-card-name">Ma bibliothèque</div>
+        <div class="game-card-count">${total} musique${total!==1?'s':''}</div>
+      </div>
+      <div class="game-card add2" onclick="navigate('add')">
+        <div class="game-card-icon">➕</div>
+        <div class="game-card-name">Ajouter une musique</div>
+        <div class="game-card-count">Nouvelle pochette</div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  BIBLIOTHÈQUE
+// ═══════════════════════════════════════════════════════
+let _libFilter = 'all';
+function renderLibrary() {
+  const db=loadData();
+  const songs=db.songs||[];
+  return `
+    <div class="page-header fest-page"><div class="page-title fest-accent">MA BIBLIOTHÈQUE</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="count-badge">${songs.length} musique${songs.length!==1?'s':''}</span>
+        <button class="btn btn-ghost btn-sm" onclick="libSortAlpha('asc')" title="Trier A→Z">🔤 A→Z</button>
+        <button class="btn btn-ghost btn-sm" onclick="libSortAlpha('desc')" title="Trier Z→A">🔤 Z→A</button>
+        <button class="btn btn-ghost btn-sm" onclick="libSortRecent()" title="Dernier ajout en premier">🕒 Dernier ajout</button>
+      </div>
+    </div>
+    <div class="search-bar"><div class="search-input-wrap"><span class="search-icon">🔍</span><input type="text" placeholder="Rechercher un titre ou un artiste…" id="lib-search" oninput="libFilterApply()"></div></div>
+    <div class="filter-bar" id="lib-filter-bar">
+      ${[['all','Toutes'],['progress','En cours'],['full','100%'],['gold','✨ Gold']].map(([k,label],i)=>`<button class="filter-btn ${k==='all'?'active':''}" data-f="${k}" onclick="libSetFilter(this,'${k}')">${label}</button>`).join('')}
+    </div>
+    <div class="songs-grid" id="lib-grid">${renderLibGrid(songs)}</div>`;
+}
+function renderLibGrid(songs) {
+  if(!songs.length) return `<div class="empty-state"><div class="icon">🎵</div><p>Aucune musique pour l'instant.<br>Ajoute-en depuis <strong>➕ Ajouter une musique</strong>.</p></div>`;
+  return songs.map(s=>{
+    const st = songStatus(s);
+    const cardClass = st.allGold ? 'is-gold' : (st.allFull ? 'is-full' : '');
+    const tag = st.allGold ? `<div class="song-status-tag gold">✨ Gold 100%</div>` : (st.allFull ? `<div class="song-status-tag full">100%</div>` : '');
+    return `
+    <div class="song-card ${cardClass}" data-name="${esc((s.title||'').toLowerCase())}" data-artist="${esc((s.artist||'').toLowerCase())}"
+      data-status="${st.allGold?'gold':(st.allFull?'full':(st.anyDone?'progress':'none'))}"
+      onclick="openSongModal('${esc(s.id)}')" style="cursor:pointer">
+      ${tag}
+      <div class="song-cover-wrap">
+        ${s.image?`<img src="${esc(s.image)}" alt="${esc(s.title)}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=\\'no-img\\'>🎵</div>'">`:`<div class="no-img">🎵</div>`}
+      </div>
+      <div class="song-info">
+        <div class="song-title">${esc(s.title)}</div>
+        <div class="song-artist">${esc(s.artist)}</div>
+        <div class="instr-pills-row">${Object.entries(INSTRUMENTS).map(([k,def])=>instrPill(s.instruments[k],def)).join('')}</div>
+      </div>
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="card-btn card-btn-edit" onclick="editSong('${esc(s.id)}')">✏</button>
+        <button class="card-btn card-btn-delete" onclick="deleteSong('${esc(s.id)}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function instrPill(instr, def) {
+  let cls='none', style='';
+  if(instr.gold){ cls='gold'; }
+  else if(instr.full){ cls='full'; }
+  else if(instr.diff){ cls='partial'; style=`style="--pill-color:${DIFFS[instr.diff].color}"`; }
+  const title = `${def.label}${instr.diff?' · '+DIFFS[instr.diff].label:''}${instr.full?' · 100%':''}${instr.gold?' · Gold (aucune note loupée)':''}`;
+  return `<div class="instr-pill ${cls}" ${style} title="${esc(title)}">${def.icon}${instr.diff?`<span class="instr-pill-diff" style="color:${DIFFS[instr.diff].color}">${instr.diff}</span>`:''}</div>`;
+}
+function libSetFilter(btn, f) {
+  _libFilter = f;
+  document.querySelectorAll('#lib-filter-bar .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  libFilterApply();
+}
+function libFilterApply() {
+  const q = document.getElementById('lib-search')?.value.toLowerCase()||'';
+  document.querySelectorAll('#lib-grid .song-card').forEach(c=>{
+    const matchQ = !q || c.dataset.name.includes(q) || c.dataset.artist.includes(q);
+    const matchF = _libFilter==='all' || c.dataset.status===_libFilter;
+    c.style.display = (matchQ && matchF) ? '' : 'none';
+  });
+}
+function libSortAlpha(dir) {
+  const db=loadData();
+  db.songs.sort((a,b)=> dir==='asc' ? a.title.localeCompare(b.title,'fr') : b.title.localeCompare(a.title,'fr'));
+  saveData(db); showToast('Trié par ordre alphabétique ✓');
+  document.getElementById('lib-grid').innerHTML = renderLibGrid(db.songs);
+  libFilterApply();
+}
+function idTimestamp(id) {
+  const parts = String(id).split('_');
+  const ts = parseInt(parts[1]);
+  return isNaN(ts) ? 0 : ts;
+}
+function libSortRecent() {
+  const db=loadData();
+  db.songs.sort((a,b)=> idTimestamp(b.id) - idTimestamp(a.id));
+  saveData(db); showToast('Trié par dernier ajout ✓');
+  document.getElementById('lib-grid').innerHTML = renderLibGrid(db.songs);
+  libFilterApply();
+}
+function deleteSong(id) {
+  if(!confirm('Supprimer cette musique ?')) return;
+  const db=loadData();
+  db.songs = db.songs.filter(s=>s.id!==id);
+  saveData(db); showToast('Musique supprimée ✓'); refresh();
+}
+
+// ═══════════════════════════════════════════════════════
+//  DÉTAIL D'UNE MUSIQUE (MODAL)
+// ═══════════════════════════════════════════════════════
+function openSongModal(id) {
+  const db=loadData();
+  const s=db.songs.find(x=>x.id===id);
+  if(!s) return;
+  const st = songStatus(s);
+  openModal(s.title, `
+    <div class="song-modal-cover">
+      ${s.image?`<img src="${esc(s.image)}" alt="${esc(s.title)}" onerror="this.parentNode.innerHTML='🎵'">`:'🎵'}
+    </div>
+    <div class="song-modal-artist">${esc(s.artist)}${st.allGold?' · <span style="color:var(--gold)">✨ Gold 100%</span>':(st.allFull?' · <span style="color:var(--accent)">100%</span>':'')}</div>
+    ${Object.entries(INSTRUMENTS).map(([k,def])=>renderInstrRow(s,k,def)).join('')}
+    <div class="btn-row">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal();editSong('${esc(s.id)}')">✏ Modifier titre / artiste / pochette</button>
+    </div>
+  `);
+}
+function renderInstrRow(song, key, def) {
+  const instr = song.instruments[key];
+  const statusParts=[];
+  if(instr.diff) statusParts.push(DIFFS[instr.diff].label);
+  if(instr.full) statusParts.push('100%');
+  if(instr.gold) statusParts.push('✨ Gold');
+  return `
+    <div class="instr-row">
+      <div class="instr-row-head">
+        <span class="instr-row-icon">${def.icon}</span>
+        <span class="instr-row-label">${def.label}</span>
+        <span class="instr-row-status">${statusParts.join(' · ')||'Pas encore joué'}</span>
+      </div>
+      <div class="diff-btns">
+        ${Object.entries(DIFFS).map(([dk,dv])=>`
+          <button type="button" class="diff-btn ${instr.diff===dk?'active':''}" style="--dc:${dv.color}" onclick="toggleDiff('${esc(song.id)}','${key}','${dk}')">
+            <span class="diff-letter">${dk}</span>${dv.label}
+          </button>`).join('')}
+      </div>
+      <div class="instr-toggles">
+        <button type="button" class="pct-toggle ${instr.full?'on':''}" onclick="toggleFull('${esc(song.id)}','${key}')">💯 100%</button>
+        <button type="button" class="gold-toggle ${instr.gold?'on':''}" ${instr.full?'':'disabled'} onclick="toggleGold('${esc(song.id)}','${key}')" title="${instr.full?'':'Coche d\u2019abord 100%'}">✨ Gold (aucune note loupée)</button>
+      </div>
+    </div>`;
+}
+function toggleDiff(songId, key, diff) {
+  const db=loadData();
+  const s=db.songs.find(x=>x.id===songId); if(!s) return;
+  const instr=s.instruments[key];
+  instr.diff = (instr.diff===diff) ? null : diff;
+  saveData(db);
+  openSongModal(songId);
+}
+function toggleFull(songId, key) {
+  const db=loadData();
+  const s=db.songs.find(x=>x.id===songId); if(!s) return;
+  const instr=s.instruments[key];
+  instr.full = !instr.full;
+  if(!instr.full) instr.gold = false;
+  saveData(db);
+  openSongModal(songId);
+}
+function toggleGold(songId, key) {
+  const db=loadData();
+  const s=db.songs.find(x=>x.id===songId); if(!s) return;
+  const instr=s.instruments[key];
+  if(!instr.full) return;
+  instr.gold = !instr.gold;
+  saveData(db);
+  openSongModal(songId);
+}
+
+// ═══════════════════════════════════════════════════════
+//  AJOUTER / MODIFIER
+// ═══════════════════════════════════════════════════════
+function renderAdd() {
+  return `
+    <div class="page-header"><div class="page-title" style="color:var(--text)">➕ AJOUTER UNE MUSIQUE</div></div>
+    <form class="form-section" onsubmit="saveSong(event)" id="song-form">
+      <div class="form-section-title">Infos de la musique</div>
+      <div class="form-row">
+        <div class="form-group"><label>Titre *</label><input type="text" id="song-title" required></div>
+        <div class="form-group"><label>Artiste</label><input type="text" id="song-artist"></div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>URL de la pochette</label>
+          <input type="url" id="song-img" placeholder="https://…" oninput="previewUrl('song-img','song-img-preview')">
+          <img id="song-img-preview" class="img-url-preview">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" id="song-submit-btn">➕ Ajouter la musique</button>
+      </div>
+    </form>`;
+}
+function saveSong(e) {
+  e.preventDefault();
+  const title=document.getElementById('song-title').value.trim();
+  const artist=document.getElementById('song-artist').value.trim();
+  const image=document.getElementById('song-img').value.trim();
+  if(!title) { showToast('Le titre est requis','error'); return; }
+  const db=loadData();
+  const form=e.target;
+  const editId=form.dataset.editId;
+  if(editId) {
+    const s=db.songs.find(x=>x.id===editId);
+    if(s) { s.title=title; s.artist=artist; s.image=image||s.image; }
+    saveData(db); showToast('Musique modifiée ✓'); navigate('collection');
+  } else {
+    db.songs.unshift({id:generateId('song'), title, artist, image:image||null, instruments:emptyInstruments()});
+    saveData(db); showToast('Musique ajoutée ✓');
+    document.getElementById('page-content').innerHTML = renderAdd();
+  }
+}
+function editSong(id) {
+  navigate('add');
+  setTimeout(()=>{
+    const db=loadData();
+    const s=db.songs.find(x=>x.id===id);
+    if(!s) return;
+    document.getElementById('song-title').value=s.title;
+    document.getElementById('song-artist').value=s.artist||'';
+    document.getElementById('song-img').value=s.image||'';
+    const prev=document.getElementById('song-img-preview');
+    if(prev && s.image){ prev.src=s.image; prev.classList.add('show'); }
+    const submitBtn=document.getElementById('song-submit-btn');
+    if(submitBtn) submitBtn.textContent='💾 Enregistrer les modifications';
+    const form=document.getElementById('song-form');
+    if(form) form.dataset.editId=id;
+    showToast('Musique chargée pour modification');
+  },50);
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('keydown', e => { if(e.key==='Escape'){ closeModal(); } });
+navigate('home');
+</script>
+</body>
+</html>
