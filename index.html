@@ -70,9 +70,10 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .instr-pills-row{display:flex;gap:5px;margin-top:9px}
 .instr-pill{width:26px;height:26px;border-radius:7px;background:var(--bg4);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;position:relative;font-size:.72rem;flex-shrink:0;opacity:.35}
 .instr-pill.partial{opacity:1;border-color:var(--pill-color,var(--text-dim))}
-.instr-pill.full{opacity:1;border-color:var(--accent);box-shadow:0 0 8px rgba(255,107,53,.35)}
+.instr-pill.full{opacity:1;border-color:var(--pill-color,var(--accent));box-shadow:0 0 7px var(--pill-color,var(--accent))}
 .instr-pill.gold{opacity:1;border-color:var(--gold);background:rgba(255,215,0,.12);box-shadow:0 0 10px rgba(255,215,0,.4)}
-.instr-pill-diff{position:absolute;bottom:-4px;right:-4px;font-size:.5rem;font-weight:800;background:var(--bg5);border:1px solid var(--border2);border-radius:4px;padding:0 2px;line-height:1.2}
+.instr-pill-badges{position:absolute;bottom:-4px;right:-4px;display:flex;gap:1px}
+.instr-pill-diff-dot{width:7px;height:7px;border-radius:2px;border:1px solid rgba(0,0,0,.4)}
 .card-actions{position:absolute;top:8px;right:8px;display:flex;gap:4px;opacity:0;transition:.2s;z-index:10}
 .song-card:hover .card-actions{opacity:1}
 .card-btn{width:29px;height:29px;border-radius:7px;border:1px solid rgba(255,255,255,.1);cursor:pointer;font-size:.72rem;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(12px);transition:.2s}
@@ -168,25 +169,27 @@ select option{background:var(--bg3)}
 .instr-row-icon{font-size:1.2rem}
 .instr-row-label{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.04em;flex:1}
 .instr-row-status{font-size:.68rem;color:var(--text-muted);letter-spacing:.04em}
-.diff-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
-.diff-btn{display:flex;align-items:center;gap:6px;justify-content:center;padding:9px 6px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg4);color:var(--text-dim);cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.78rem;letter-spacing:.03em;transition:.18s}
-.diff-btn .diff-letter{width:18px;height:18px;border-radius:5px;background:var(--bg5);display:flex;align-items:center;justify-content:center;font-size:.68rem;flex-shrink:0}
-.diff-btn:hover{background:var(--bg5);color:var(--text)}
-.diff-btn.active{color:#fff;border-color:var(--dc)}
-.diff-btn.active .diff-letter{background:var(--dc);color:#0a0a0d}
-.instr-toggles{display:flex;gap:8px;flex-wrap:wrap}
-.pct-toggle,.gold-toggle{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;border:1px solid var(--border2);background:var(--bg4);color:var(--text-dim);cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.78rem;letter-spacing:.04em;transition:.18s}
-.pct-toggle:hover,.gold-toggle:hover{color:var(--text)}
-.pct-toggle.on{background:rgba(255,107,53,.15);border-color:rgba(255,107,53,.5);color:#ffb98c}
-.gold-toggle.on{background:rgba(255,215,0,.14);border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(255,215,0,.25)}
-.gold-toggle:disabled{opacity:.35;cursor:not-allowed}
+.diff-blocks{display:flex;flex-direction:column;gap:8px}
+.diff-block{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:var(--r);border:1px solid var(--border2);background:var(--bg4);transition:.18s}
+.diff-block-label{display:flex;align-items:center;gap:7px;min-width:98px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.03em;color:var(--text-dim)}
+.diff-block-letter{width:20px;height:20px;border-radius:5px;background:var(--bg5);display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;border:1px solid var(--border2)}
+.diff-chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.chip{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--bg3);color:var(--text-dim);cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.72rem;letter-spacing:.03em;transition:.18s}
+.chip:hover{color:var(--text)}
+.chip.cleared-chip.on{background:var(--dc-bg,rgba(255,255,255,.12));border-color:var(--dc);color:var(--dc)}
+.chip.full-chip.on{background:rgba(255,107,53,.16);border-color:var(--accent);color:#ffb98c}
+.chip.gold-chip.on{background:rgba(255,215,0,.14);border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px rgba(255,215,0,.25)}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+.diff-block.has-cleared{border-color:var(--dc)}
+.diff-block.has-gold{border-color:var(--gold);box-shadow:0 0 10px rgba(255,215,0,.15)}
 
 @media (max-width:760px){
   #sidebar{position:relative;width:100%;min-height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}
   #main{margin-left:0;padding:22px 16px}
   .sidebar-nav{display:flex;flex-wrap:wrap;padding:4px}
   .sidebar-bottom{margin-top:0}
-  .diff-btns{grid-template-columns:repeat(2,1fr)}
+  .diff-chips{margin-left:0;width:100%}
+  .diff-block-label{min-width:0}
 }
 </style>
 </head>
@@ -245,7 +248,9 @@ const DIFFS = {
 };
 const DEFAULT_DATA = { songs: [] };
 
-function emptyInstr(){ return {diff:null, full:false, gold:false}; }
+function emptyInstr(){
+  const o={}; Object.keys(DIFFS).forEach(dk=>o[dk]={cleared:false, full:false, gold:false}); return o;
+}
 function emptyInstruments(){
   const o={}; Object.keys(INSTRUMENTS).forEach(k=>o[k]=emptyInstr()); return o;
 }
@@ -259,7 +264,20 @@ function loadData() {
     saved.songs.forEach(s=>{
       if(!s.instruments) s.instruments=emptyInstruments();
       Object.keys(INSTRUMENTS).forEach(k=>{
-        if(!s.instruments[k]) s.instruments[k]=emptyInstr();
+        const cur = s.instruments[k];
+        if(!cur){ s.instruments[k]=emptyInstr(); return; }
+        // migration ancien format {diff, full, gold} -> {F:{cleared,full,gold}, ...}
+        if(cur.diff !== undefined || cur.F === undefined) {
+          const fresh = emptyInstr();
+          if(cur.diff) {
+            fresh[cur.diff] = {cleared:true, full:!!cur.full, gold:!!cur.gold};
+          }
+          s.instruments[k]=fresh;
+        } else {
+          Object.keys(DIFFS).forEach(dk=>{
+            if(!cur[dk]) cur[dk]={cleared:false, full:false, gold:false};
+          });
+        }
       });
     });
     return saved;
@@ -362,12 +380,22 @@ function previewUrl(inputId, previewId) {
   if(url) { img.src=url; img.classList.add('show'); } else { img.classList.remove('show'); }
 }
 
+// Helpers d'agrégation par instrument (plusieurs difficultés possibles)
+const DIFF_PRIORITY = ['E','D','M','F']; // du plus haut au plus bas, pour l'affichage
+function instrAnyCleared(instr){ return Object.values(instr).some(d=>d.cleared); }
+function instrAnyFull(instr){ return Object.values(instr).some(d=>d.full); }
+function instrAnyGold(instr){ return Object.values(instr).some(d=>d.gold); }
+function instrBestClearedDiff(instr){
+  for(const dk of DIFF_PRIORITY){ if(instr[dk]?.cleared) return dk; }
+  return null;
+}
+
 // Statut global d'une chanson
 function songStatus(song) {
   const vals = Object.values(song.instruments);
-  const anyDone = vals.some(i=>i.diff);
-  const allFull = vals.every(i=>i.full);
-  const allGold = vals.every(i=>i.gold);
+  const anyDone = vals.some(instrAnyCleared);
+  const allFull = vals.every(instrAnyFull);
+  const allGold = vals.every(instrAnyGold);
   return { anyDone, allFull, allGold };
 }
 
@@ -452,12 +480,19 @@ function renderLibGrid(songs) {
   }).join('');
 }
 function instrPill(instr, def) {
+  const gold = instrAnyGold(instr);
+  const full = instrAnyFull(instr);
+  const bestDiff = instrBestClearedDiff(instr);
   let cls='none', style='';
-  if(instr.gold){ cls='gold'; }
-  else if(instr.full){ cls='full'; }
-  else if(instr.diff){ cls='partial'; style=`style="--pill-color:${DIFFS[instr.diff].color}"`; }
-  const title = `${def.label}${instr.diff?' · '+DIFFS[instr.diff].label:''}${instr.full?' · 100%':''}${instr.gold?' · Gold (aucune note loupée)':''}`;
-  return `<div class="instr-pill ${cls}" ${style} title="${esc(title)}">${def.icon}${instr.diff?`<span class="instr-pill-diff" style="color:${DIFFS[instr.diff].color}">${instr.diff}</span>`:''}</div>`;
+  if(gold){ cls='gold'; }
+  else if(full){ cls='full'; style=bestDiff?`style="--pill-color:${DIFFS[bestDiff].color}"`:''; }
+  else if(bestDiff){ cls='partial'; style=`style="--pill-color:${DIFFS[bestDiff].color}"`; }
+  const doneList = Object.keys(DIFFS).filter(dk=>instr[dk].cleared)
+    .map(dk=>`${DIFFS[dk].label}${instr[dk].gold?' (Gold)':(instr[dk].full?' (100%)':'')}`);
+  const title = `${def.label}${doneList.length?' · '+doneList.join(', '):' · Pas encore joué'}`;
+  const dots = Object.keys(DIFFS).filter(dk=>instr[dk].cleared)
+    .map(dk=>`<span class="instr-pill-diff-dot" style="background:${DIFFS[dk].color}"></span>`).join('');
+  return `<div class="instr-pill ${cls}" ${style} title="${esc(title)}">${def.icon}${dots?`<span class="instr-pill-badges">${dots}</span>`:''}</div>`;
 }
 function libSetFilter(btn, f) {
   _libFilter = f;
@@ -520,52 +555,57 @@ function openSongModal(id) {
 }
 function renderInstrRow(song, key, def) {
   const instr = song.instruments[key];
-  const statusParts=[];
-  if(instr.diff) statusParts.push(DIFFS[instr.diff].label);
-  if(instr.full) statusParts.push('100%');
-  if(instr.gold) statusParts.push('✨ Gold');
+  const doneList = Object.keys(DIFFS).filter(dk=>instr[dk].cleared)
+    .map(dk=>`${DIFFS[dk].label}${instr[dk].gold?' ✨Gold':(instr[dk].full?' 💯':'')}`);
   return `
     <div class="instr-row">
       <div class="instr-row-head">
         <span class="instr-row-icon">${def.icon}</span>
         <span class="instr-row-label">${def.label}</span>
-        <span class="instr-row-status">${statusParts.join(' · ')||'Pas encore joué'}</span>
+        <span class="instr-row-status">${doneList.join(' · ')||'Pas encore joué'}</span>
       </div>
-      <div class="diff-btns">
-        ${Object.entries(DIFFS).map(([dk,dv])=>`
-          <button type="button" class="diff-btn ${instr.diff===dk?'active':''}" style="--dc:${dv.color}" onclick="toggleDiff('${esc(song.id)}','${key}','${dk}')">
-            <span class="diff-letter">${dk}</span>${dv.label}
-          </button>`).join('')}
-      </div>
-      <div class="instr-toggles">
-        <button type="button" class="pct-toggle ${instr.full?'on':''}" onclick="toggleFull('${esc(song.id)}','${key}')">💯 100%</button>
-        <button type="button" class="gold-toggle ${instr.gold?'on':''}" ${instr.full?'':'disabled'} onclick="toggleGold('${esc(song.id)}','${key}')" title="${instr.full?'':'Coche d\u2019abord 100%'}">✨ Gold (aucune note loupée)</button>
+      <div class="diff-blocks">
+        ${Object.entries(DIFFS).map(([dk,dv])=>{
+          const d=instr[dk];
+          const blockClass = d.gold?'has-gold':(d.cleared?'has-cleared':'');
+          return `
+          <div class="diff-block ${blockClass}" style="--dc:${dv.color}">
+            <div class="diff-block-label"><span class="diff-block-letter" style="${d.cleared?`background:${dv.color};color:#0a0a0d;border-color:${dv.color}`:''}">${dk}</span>${dv.label}</div>
+            <div class="diff-chips">
+              <button type="button" class="chip cleared-chip ${d.cleared?'on':''}" onclick="toggleCleared('${esc(song.id)}','${key}','${dk}')">Terminé</button>
+              <button type="button" class="chip full-chip ${d.full?'on':''}" onclick="toggleFull('${esc(song.id)}','${key}','${dk}')">💯 100%</button>
+              <button type="button" class="chip gold-chip ${d.gold?'on':''}" ${d.full?'':'disabled'} onclick="toggleGold('${esc(song.id)}','${key}','${dk}')" title="${d.full?'':'Coche d\u2019abord 100%'}">✨ Gold</button>
+            </div>
+          </div>`;
+        }).join('')}
       </div>
     </div>`;
 }
-function toggleDiff(songId, key, diff) {
+function toggleCleared(songId, key, dk) {
   const db=loadData();
   const s=db.songs.find(x=>x.id===songId); if(!s) return;
-  const instr=s.instruments[key];
-  instr.diff = (instr.diff===diff) ? null : diff;
+  const d=s.instruments[key][dk];
+  d.cleared = !d.cleared;
+  if(!d.cleared) { d.full=false; d.gold=false; }
   saveData(db);
   openSongModal(songId);
 }
-function toggleFull(songId, key) {
+function toggleFull(songId, key, dk) {
   const db=loadData();
   const s=db.songs.find(x=>x.id===songId); if(!s) return;
-  const instr=s.instruments[key];
-  instr.full = !instr.full;
-  if(!instr.full) instr.gold = false;
+  const d=s.instruments[key][dk];
+  d.full = !d.full;
+  if(d.full) d.cleared = true;
+  if(!d.full) d.gold = false;
   saveData(db);
   openSongModal(songId);
 }
-function toggleGold(songId, key) {
+function toggleGold(songId, key, dk) {
   const db=loadData();
   const s=db.songs.find(x=>x.id===songId); if(!s) return;
-  const instr=s.instruments[key];
-  if(!instr.full) return;
-  instr.gold = !instr.gold;
+  const d=s.instruments[key][dk];
+  if(!d.full) return;
+  d.gold = !d.gold;
   saveData(db);
   openSongModal(songId);
 }
